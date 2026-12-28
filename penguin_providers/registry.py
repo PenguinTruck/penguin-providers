@@ -5,6 +5,7 @@ import os
 from typing import Optional
 
 from .places import ALL_PLACES_PROVIDERS, PlacesProvider
+from .window_hints import ALL_WINDOW_HINT_PROVIDERS, WindowHintProvider
 
 
 def detect_environment() -> dict[str, object]:
@@ -44,12 +45,14 @@ def detect_environment() -> dict[str, object]:
         pass
 
     places = [p.name for p in get_places_providers()]
+    whints = [p.name for p in get_window_hint_providers()]
     return {
         "session_type": session_type,
         "desktops": desktops,
         "compositor": compositor,
         "distro": distro,
         "active_places_providers": places,
+        "active_window_hint_providers": whints,
     }
 
 
@@ -59,3 +62,14 @@ def get_places_providers(names: Optional[list[str]] = None) -> list[PlacesProvid
         wanted = {n.strip().lower() for n in names if n.strip()}
         return [p for p in all_instances if p.name in wanted]
     return [p for p in all_instances if p.is_applicable()]
+
+
+def get_window_hint_providers(names: Optional[list[str]] = None) -> list[WindowHintProvider]:
+    all_instances = [cls() for cls in ALL_WINDOW_HINT_PROVIDERS]
+    if names:
+        wanted = {n.strip().lower() for n in names if n.strip()}
+        return [p for p in all_instances if p.name in wanted]
+    specific = [p for p in all_instances if p.name != "freedesktop" and p.is_applicable()]
+    if specific:
+        return specific
+    return [p for p in all_instances if p.name == "freedesktop"]

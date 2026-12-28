@@ -125,11 +125,63 @@ def test_cli_json_isolated_xdg() -> None:
     print("[PASS] test_cli_json_isolated_xdg")
 
 
+
+from penguin_providers.window_hints.base import WindowHintRequest
+from penguin_providers.window_hints.freedesktop import FreedesktopWindowHintProvider
+from penguin_providers.window_hints.gnome import GnomeWindowHintProvider
+from penguin_providers.window_hints.kde import KdeWindowHintProvider
+
+
+def test_window_hint_providers() -> None:
+    with tempfile.TemporaryDirectory(prefix="pp-wh-") as td:
+        apps = Path(td) / "applications"
+        icons = Path(td) / "icons"
+        icons.mkdir()
+        ic_file = icons / "nt-win-explorer.png"
+        ic_file.write_bytes(b"\x89PNG")
+
+        calls: list[tuple[int, str, str]] = []
+        def fake_set(xwin: int, atom: str, val: str) -> bool:
+            calls.append((xwin, atom, val))
+            return True
+
+        req = WindowHintRequest(
+            app_id="nt-win-explorer",
+            display_name="File Explorer",
+            xwin=0x1234,
+            icon_path=str(ic_file),
+            force_update=True,
+        )
+
+        # KDE sets _KDE_NET_WM_DESKTOP_FILE pointing to generated .desktop
+        kde = KdeWindowHintProvider(apps_dir=apps, icons_dir=icons, x11_setter=fake_set)
+        rk = kde.apply(req)
+        df = Path(str(rk["desktop_file"]))
+        assert df.is_file()
+        txt = df.read_text(encoding="utf-8")
+        assert "StartupWMClass=nt-win-explorer" in txt and f"Icon={ic_file}" in txt
+        assert rk["x11_property"] == "_KDE_NET_WM_DESKTOP_FILE"
+        assert calls[-1] == (0x1234, "_KDE_NET_WM_DESKTOP_FILE", str(df))
+
+        # GNOME sets _GTK_APPLICATION_ID
+        gnome = GnomeWindowHintProvider(apps_dir=apps, icons_dir=icons, x11_setter=fake_set)
+        rg = gnome.apply(req)
+        assert rg["x11_property"] == "_GTK_APPLICATION_ID"
+        assert calls[-1] == (0x1234, "_GTK_APPLICATION_ID", "nt-win-explorer")
+
+        # Generic Freedesktop writes .desktop with no DE-specific X11 atom
+        fdo = FreedesktopWindowHintProvider(apps_dir=apps, icons_dir=icons, x11_setter=fake_set)
+        rf = fdo.apply(req)
+        assert rf["x11_property"] is None
+    print("[PASS] test_window_hint_providers")
+
+
 def main() -> int:
     test_uri_roundtrip()
     test_kde_places_preserves_existing_and_is_idempotent()
     test_gtk_places_roundtrip()
     test_cli_json_isolated_xdg()
+    test_window_hint_providers()
     print("\nALL PENGUIN-PROVIDERS TESTS PASSED.")
     return 0
 

@@ -9,6 +9,7 @@ Instead of hardcoding KDE, GNOME, Hyprland, Sway, or distro-specific glue into c
 | Domain | Status | Adapters |
 |---|---|---|
 | `places/` | ✅ Ready | `kde` (`~/.local/share/user-places.xbel` for Dolphin/KIO), `gtk` (`~/.config/gtk-3.0/bookmarks` for GNOME/XFCE/Cinnamon/MATE/LXQt/GTK dialogs) |
+| `window_hints/` | ✅ Ready | `kde` (`_KDE_NET_WM_DESKTOP_FILE`), `gnome` (`_GTK_APPLICATION_ID`), `freedesktop` (`.desktop` entry + `StartupWMClass`) |
 | `compositors/` | 📋 PRs welcome | Wayland compositor plugins (`kwin-wayland`, `hyprland`, `gnome-mutter`, `sway-wlroots`, `niri`) for seamless window placement & Z-order |
 | `dialogs/` | 📋 PRs welcome | Desktop-native permission dialogs (`kdialog`, `zenity`, XDG portals) & default terminal detection |
 | `distros/` | 📋 PRs welcome | Distro driver helpers, `udisks2`/`udev` rules, and A/B rollback hooks |
@@ -21,6 +22,9 @@ Instead of hardcoding KDE, GNOME, Hyprland, Sway, or distro-specific glue into c
 
 # Register a mounted Windows Bottle C:\ in active file-manager sidebars (KDE + GTK)
 ./penguin-provider places add --id bottle-dev1 --label "dev1 (Windows C:)" --path "$HOME/nt-bottles/dev1/C"
+
+# Apply desktop-specific taskbar/icon hints to a mapped window
+./penguin-provider window-hint --xwin 0x123456 --app-id nt-win-explorer --name "File Explorer" --icon "$HOME/.local/share/icons/nt-win/nt-win-explorer.png"
 
 # Remove it cleanly (never touches user-created bookmarks)
 ./penguin-provider places remove --id bottle-dev1 --path "$HOME/nt-bottles/dev1/C"
