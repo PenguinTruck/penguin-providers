@@ -1,0 +1,17 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "penguin-providers"
+version = "0.1.0"
+description = "Pluggable Linux desktop, Wayland compositor, and distro providers for PenguinTruck"
+readme = "README.md"
+license = { text = "MIT" }
+requires-python = ">=3.10"
+
+[project.scripts]
+penguin-provider = "penguin_providers.cli:main"
+
+[tool.setuptools.packages.find]
+include = ["penguin_providers*"]
