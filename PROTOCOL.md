@@ -34,7 +34,7 @@ Every compositor adapter bridges three capabilities that Wayland omits from core
 
 ## Adding a New Provider (PR Checklist)
 
-1. Add a self-contained adapter under `penguin_providers/<domain>/<name>.py` (or `<name>/`).
-2. Register it in the domain's `__init__.py` (`ALL_*_PROVIDERS`).
+1. Add a self-contained adapter under `src/<domain>/<name>.ts` (or `<name>/`).
+2. Register it in the domain's `index.ts` (`ALL_*_PROVIDERS`).
 3. Add isolated unit tests in `tests/` using temporary directories (never mutate real `$HOME` in tests).
-4. Keep dependencies minimal (Python stdlib preferred; optional desktop binaries checked at runtime).
+4. Keep dependencies minimal (zero external runtime packages; Bun/TypeScript stdlib + `bun:ffi` preferred; optional desktop binaries checked at runtime).

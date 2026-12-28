@@ -1,5 +1,15 @@
-#!/usr/bin/env python3
-import os, sys
-sys.path.insert(0, os.path.dirname(os.path.realpath(__file__)))
-from penguin_providers.cli import main
-raise SystemExit(main())
+#!/usr/bin/env bash
+set -euo pipefail
+SOURCE="${BASH_SOURCE[0]}"
+while [ -L "$SOURCE" ]; do
+  DIR="$(cd -P "$(dirname "$SOURCE")" && pwd)"
+  SOURCE="$(readlink "$SOURCE")"
+  [[ "$SOURCE" != /* ]] && SOURCE="$DIR/$SOURCE"
+done
+DIR="$(cd -P "$(dirname "$SOURCE")" && pwd)"
+BUN="$(command -v bun || echo "$HOME/.bun/bin/bun")"
+if [ ! -x "$BUN" ]; then
+  echo "penguin-provider: bun runtime not found" >&2
+  exit 127
+fi
+exec "$BUN" "$DIR/src/cli.ts" "$@"

@@ -1,0 +1,14 @@
+{
+  "name": "penguin-providers",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Pluggable Linux desktop, compositor & distro providers for PenguinTruck (Bun/TypeScript).",
+  "bin": {
+    "penguin-provider": "./penguin-provider"
+  },
+  "scripts": {
+    "test": "bun test",
+    "check": "bun build --target=bun --outdir=/tmp/pp-check src/cli.ts"
+  }
+}
