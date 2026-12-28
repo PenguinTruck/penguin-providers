@@ -58,12 +58,16 @@ def test_kde_places_preserves_existing_and_is_idempotent() -> None:
 
         e = PlaceEntry(id="bottle-dev1", label="dev1 (Windows C:)", path="/home/user/nt-bottles/dev1/C")
         assert prov.add(e) is True
-        # Idempotent update
+        # Add a second entry after dev1, then update dev1 in-place: dev1 must keep its original slot!
+        e_other = PlaceEntry(id="bottle-work", label="work (Windows C:)", path="/home/user/nt-bottles/work/C")
+        assert prov.add(e_other) is True
         e2 = PlaceEntry(id="bottle-dev1", label="dev1 (C: Drive)", path="/home/user/nt-bottles/dev1/C")
         assert prov.add(e2) is True
 
         entries = prov.list_entries()
-        assert len(entries) == 1 and entries[0].id == "bottle-dev1" and entries[0].label == "dev1 (C: Drive)"
+        assert [x.id for x in entries] == ["bottle-dev1", "bottle-work"]
+        assert entries[0].label == "dev1 (C: Drive)"
+        assert prov.remove("bottle-work") is True
 
         raw = xbel.read_text(encoding="utf-8")
         assert "<!DOCTYPE xbel>" in raw

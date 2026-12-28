@@ -104,11 +104,20 @@ class KdePlacesProvider(PlacesProvider):
     def add(self, entry: PlaceEntry) -> bool:
         root = self._load_or_init_root()
         target_uri = path_to_file_uri(entry.path)
-        for existing in list(root.findall("bookmark")):
-            pid = self._extract_provider_id(existing)
-            if pid == entry.id or (pid is not None and existing.attrib.get("href") == target_uri):
-                root.remove(existing)
-        root.append(self._build_bookmark(entry))
+        insert_idx: Optional[int] = None
+        for idx, child in enumerate(list(root)):
+            if child.tag != "bookmark":
+                continue
+            pid = self._extract_provider_id(child)
+            if pid == entry.id or (pid is not None and child.attrib.get("href") == target_uri):
+                if insert_idx is None:
+                    insert_idx = list(root).index(child)
+                root.remove(child)
+        new_bm = self._build_bookmark(entry)
+        if insert_idx is not None:
+            root.insert(insert_idx, new_bm)
+        else:
+            root.append(new_bm)
         self._write_root(root)
         return True
 
