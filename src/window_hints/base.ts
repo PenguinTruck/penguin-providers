@@ -55,8 +55,9 @@ export function ensureDesktopFile(
     return outPath;
   }
 
-  let resolvedIcon = opts.iconPath || "";
-  if (!resolvedIcon) {
+  const skipIcon = opts.iconPath === "none";
+  let resolvedIcon = skipIcon ? "" : (opts.iconPath || "");
+  if (!skipIcon && !resolvedIcon) {
     const cand = join(opts.iconsDir || defaultIconsDir(), `${appId}.png`);
     if (existsSync(cand) && statSync(cand).isFile()) {
       resolvedIcon = cand;
